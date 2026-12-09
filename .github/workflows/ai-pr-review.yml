@@ -1,0 +1,60 @@
+name: CrewAI Pull Request Review
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: crewai-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    if: >
+      github.event.pull_request.head.repo.full_name
+      == github.repository
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout CrewAI Review System
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ChrRepou/CrewAI---PR-Reviewer
+          ref: 95d2e11e5b33c6dcfa959c3a8931825c55b464b3
+          path: crewai-review
+          persist-credentials: false
+
+      - name: Checkout ShopFlow Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: crewai-review/repository
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          enable-cache: false
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Install CrewAI Dependencies
+        working-directory: crewai-review
+        run: uv sync --locked
+
+      - name: Run CrewAI PR Review
+        working-directory: crewai-review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_MODE: github
+          PUBLISH_INLINE_COMMENTS: "false"
+        run: uv run --locked python main.py
