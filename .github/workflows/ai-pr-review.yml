@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ChrRepou/CrewAI---PR-Reviewer
-          ref: 95d2e11e5b33c6dcfa959c3a8931825c55b464b3
+          ref: e72bf356f37d3d5c9b44a8a0c3500c88f4393b59
           path: crewai-review
           persist-credentials: false
 
@@ -52,7 +52,7 @@ jobs:
       - name: Run CrewAI PR Review
         working-directory: crewai-review
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
           REVIEW_MODE: github
