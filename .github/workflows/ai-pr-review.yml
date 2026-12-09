@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ChrRepou/CrewAI---PR-Reviewer
-          ref: e72bf356f37d3d5c9b44a8a0c3500c88f4393b59
+          ref: f00b4aa34a97eda55774d79beda48f1a5a5b8d83
           path: crewai-review
           persist-credentials: false
 
